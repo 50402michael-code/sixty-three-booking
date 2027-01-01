@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理者後台｜臺北市私立六十三社區長照機構</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FAF6F0] text-[#4A3B32] min-h-screen font-sans">
+
+  <!-- 登入畫面 -->
+  <div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg border border-[#E6DACB] p-8 max-w-sm w-full text-center">
+      <div class="text-3xl mb-2">☀️</div>
+      <h1 class="text-xl font-bold text-[#5C4433] mb-1">六十三日照中心</h1>
+      <p class="text-sm text-[#8C7A6B] mb-6">參訪預約管理者後台</p>
+      <input type="password" id="adminPwd" placeholder="請輸入管理密碼（預設 6363）"
+        class="w-full px-4 py-3 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52] mb-4 text-center" />
+      <button onclick="login()"
+        class="w-full bg-[#8C6239] hover:bg-[#734F2C] text-white font-semibold py-3 rounded-xl transition">
+        登入後台
+      </button>
+      <p id="loginError" class="text-red-500 text-sm mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- 主後台畫面 -->
+  <div id="dashboard" class="hidden max-w-6xl mx-auto p-4 md:p-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-[#5C4433]">☀️ 參訪預約管理後台</h1>
+        <p class="text-sm text-[#8C7A6B]">資料即時同步於機構 Google 雲端試算表</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="loadData()" class="px-4 py-2 bg-white border border-[#D8C7B5] rounded-xl text-sm hover:bg-[#F3ECE2] transition">
+          🔄 重新整理
+        </button>
+        <button onclick="logout()" class="px-4 py-2 bg-[#EFE5D8] text-[#5C4433] rounded-xl text-sm hover:bg-[#E2D3C0] transition">
+          登出
+        </button>
+      </div>
+    </div>
+
+    <!-- 篩選與搜尋 -->
+    <div class="bg-white p-4 rounded-2xl border border-[#E6DACB] shadow-sm mb-6 flex flex-col md:flex-row gap-3">
+      <input type="text" id="searchInput" oninput="renderList()" placeholder="搜尋長輩姓名、家屬電話或預約單號..."
+        class="flex-1 px-4 py-2 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+      <select id="statusFilter" onchange="renderList()"
+        class="px-4 py-2 rounded-xl border border-[#D8C7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#A67C52]">
+        <option value="全部">所有狀態</option>
+        <option value="待聯繫">待聯繫</option>
+        <option value="已聯繫">已聯繫</option>
+        <option value="已參訪">已參訪</option>
+        <option value="已取消">已取消</option>
+      </select>
+    </div>
+
+    <!-- 統計數量 -->
+    <div id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6"></div>
+
+    <!-- 預約列表 -->
+    <div id="listContainer" class="space-y-4"></div>
+  </div>
+
+  <script>
+    // ⚠️ 請將這裡換成您自己的 Google Apps Script 部署網址（結尾是 /exec）
+    const GOOGLE_SCRIPT_URL = "請貼上您的_GOOGLE_SCRIPT_URL";
+
+    let currentPassword = "";
+    let allReservations = [];
+
+    // 支援按 Enter 登入
+    document.getElementById("adminPwd").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") login();
+    });
+
+    async function login() {
+      const pwd = document.getElementById("adminPwd").value.trim();
+      const errEl = document.getElementById("loginError");
+      if (!pwd) {
+        errEl.textContent = "請輸入密碼";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      currentPassword = pwd;
+      const ok = await loadData();
+      if (ok) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+      } else {
+        currentPassword = "";
+        errEl.textContent = "密碼錯誤或無法連線至雲端試算表";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function logout() {
+      currentPassword = "";
+      allReservations = [];
+      document.getElementById("adminPwd").value = "";
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?password=${encodeURIComponent(currentPassword)}`);
+        const json = await res.json();
+        if (json.status === "success") {
+          allReservations = json.data || [];
+          renderStats();
+          renderList();
+          return true;
+        }
+        return false;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    }
+
+    function renderStats() {
+      const counts = { "全部": allReservations.length, "待聯繫": 0, "已聯繫": 0, "已參訪": 0 };
+      allReservations.forEach(r => {
+        if (counts[r.status] !== undefined) counts[r.status]++;
+      });
+      document.getElementById("stats").innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-[#E6DACB] text-center">
+          <div class="text-xs text-[#8C7A6B]">總預約數</div>
+          <div class="text-2xl font-bold text-[#5C4433]">${counts["全部"]}</div>
+        </div>
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 text-center">
+          <div class="text-xs text-amber-700">待聯繫</div>
+          <div class="text-2xl font-bold text-amber-800">${counts["待聯繫"]}</div>
+        </div>
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 text-center">
+          <div class="text-xs text-blue-700">已聯繫</div>
+          <div class="text-2xl font-bold text-blue-800">${counts["已聯繫"]}</div>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 text-center">
+          <div class="text-xs text-emerald-700">已參訪</div>
+          <div class="text-2xl font-bold text-emerald-800">${counts["已參訪"]}</div>
+        </div>
+      `;
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        "待聯繫": "bg-amber-100 text-amber-800 border-amber-300",
+        "已聯繫": "bg-blue-100 text-blue-800 border-blue-300",
+        "已參訪": "bg-emerald-100 text-emerald-800 border-emerald-300",
+        "已取消": "bg-gray-100 text-gray-600 border-gray-300"
+      };
+      return map[status] || "bg-gray-100 text-gray-700";
+    }
+
+    function renderList() {
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filter = document.getElementById("statusFilter").value;
+      const container = document.getElementById("listContainer");
+
+      const filtered = allReservations.filter(r => {
+        const matchStatus = filter === "全部" || r.status === filter;
+        const matchKw = !kw ||
+          String(r.elderly_name).toLowerCase().includes(kw) ||
+          String(r.family_name).toLowerCase().includes(kw) ||
+          String(r.family_phone).includes(kw) ||
+          String(r.reservation_id).toLowerCase().includes(kw);
+        return matchStatus && matchKw;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-[#8C7A6B] border border-[#E6DACB]">目前沒有符合條件的預約紀錄</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => `
+        <div class="bg-white rounded-2xl border border-[#E6DACB] shadow-sm p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#F0E6D8] pb-3 mb-3">
+            <div>
+              <span class="text-xs font-mono bg-[#F3ECE2] text-[#6E543E] px-2 py-1 rounded mr-2">${r.reservation_id}</span>
+              <span class="font-bold text-lg text-[#5C4433]">${r.elderly_name}</span>
+              <span class="text-sm text-[#8C7A6B] ml-1">(${r.elderly_gender}，${r.elderly_age}歲｜${r.elderly_area})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-[#8C7A6B]">預約：${r.visit_date} ${r.visit_time}</span>
+              <select id="status-${r.reservation_id}" class="text-sm px-3 py-1 rounded-lg border font-medium ${getStatusBadge(r.status)}">
+                <option value="待聯繫" ${r.status === "待聯繫" ? "selected" : ""}>待聯繫</option>
+                <option value="已聯繫" ${r.status === "已聯繫" ? "selected" : ""}>已聯繫</option>
+                <option value="已參訪" ${r.status === "已參訪" ? "selected" : ""}>已參訪</option>
+                <option value="已取消" ${r.status === "已取消" ? "selected" : ""}>已取消</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-[#5A4A3E] mb-3">
+            <div><strong>家屬：</strong>${r.family_name}（${r.relationship}）</div>
+            <div><strong>電話：</strong><a href="tel:${r.family_phone}" class="text-[#8C6239] underline">${r.family_phone}</a></div>
+            <div><strong>Email：</strong>${r.family_email || "未填寫"}</div>
+            <div><strong>1966評估：</strong>${r.assessment_1966}（${r.assessment_level}）</div>
+            <div><strong>個管單位：</strong>${r.case_manager_unit || "無"}</div>
+            <div><strong>長輩興趣：</strong>${r.elderly_hobbies || "無"}</div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center pt-2">
+            <input type="text" id="note-${r.reservation_id}" value="${(r.note || "").replace(/"/g, '&quot;')}" placeholder="輸入內部聯繫備註..."
+              class="flex-1 text-sm px-3 py-2 rounded-lg border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <button onclick="saveRow('${r.reservation_id}', this)"
+              class="px-4 py-2 bg-[#8C6239] hover:bg-[#734F2C] text-white text-sm rounded-lg transition whitespace-nowrap">
+              💾 儲存更新
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveRow(resId, btn) {
+      const status = document.getElementById(`status-${resId}`).value;
+      const note = document.getElementById(`note-${resId}`).value;
+      const origText = btn.textContent;
+      btn.textContent = "儲存中...";
+      btn.disabled = true;
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "updateStatus",
+            password: currentPassword,
+            reservation_id: resId,
+            status: status,
+            note: note
+          })
+        });
+        const target = allReservations.find(x => x.reservation_id === resId);
+        if (target) {
+          target.status = status;
+          target.note = note;
+        }
+        renderStats();
+        btn.textContent = "✅ 已同步雲端";
+        setTimeout(() => {
+          btn.textContent = origText;
+          btn.disabled = false;
+        }, 1500);
+      } catch (e) {
+        btn.textContent = "❌ 失敗";
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
