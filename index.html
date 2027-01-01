@@ -1,941 +1,520 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>臺北市私立六十三社區長照機構｜參訪預約單</title>
-  <!-- Tailwind CSS CDN -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>參訪預約單｜臺北市私立六十三社區長照機構</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Google Fonts - Zen Maru Gothic & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#FBF9F5',
-              100: '#F5EFDF',
-              200: '#E9DCAE',
-              300: '#E0C870',
-              400: '#D6B443',
-              500: '#CAA129',
-              600: '#B08B1F',
-            },
-            brown: {
-              50: '#F8F6F4',
-              100: '#EEEAE5',
-              200: '#D9D0C7',
-              300: '#BDB0A3',
-              400: '#9B8B7B',
-              500: '#7A6757',
-              600: '#695748',
-              700: '#554639',
-              800: '#42362C',
-              900: '#2E251E',
-            }
-          },
-          fontFamily: {
-            sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      background: radial-gradient(circle at 50% 10%, #F5F0E6 0%, #FBF9F5 60%, #EFE9DC 100%);
-      min-height: 100vh;
-      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
-    }
-    .brand-card {
-      background: #FFFFFF;
-      border: 2px solid #D9D0C7;
-      border-radius: 28px;
-      box-shadow: 0 12px 30px -5px rgba(122, 103, 87, 0.12);
-    }
-    .btn-bounce {
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-      cursor: pointer;
-    }
-    .btn-bounce:hover {
-      transform: scale(1.025) translateY(-2px);
-    }
-    .btn-bounce:active {
-      transform: scale(0.97) translateY(0);
-    }
-    ::-webkit-scrollbar {
-      width: 10px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F8F6F4;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #9B8B7B;
-      border-radius: 20px;
-      border: 2px solid #F8F6F4;
-    }
-    .polaroid-card {
-      background: #FFFFFF;
-      border-radius: 24px;
-      box-shadow: 0 20px 45px rgba(66, 54, 44, 0.25);
-      border: 2px solid #D9D0C7;
-      position: relative;
-    }
-    .polaroid-tape {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-1.5deg);
-      width: 130px;
-      height: 26px;
-      background: rgba(245, 239, 223, 0.9);
-      border: 1px dashed #CAA129;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
-    }
+    body { font-family: 'Zen Maru Gothic', sans-serif; }
     @media print {
-      body * {
-        visibility: hidden;
-      }
-      #printableReceipt, #printableReceipt * {
-        visibility: visible;
-      }
-      #printableReceipt {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        box-shadow: none;
-        border: 2px solid #7A6757;
-      }
-      .no-print {
-        display: none !important;
-      }
+      body * { visibility: hidden; }
+      #receiptModal, #receiptCard, #receiptCard * { visibility: visible; }
+      #receiptModal { position: absolute; inset: 0; background: white !important; display: block !important; padding: 0 !important; }
+      #receiptCard { box-shadow: none !important; border: 1px solid #ddd !important; margin: 0 auto !important; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
-<body class="text-brown-800 antialiased py-8 px-3 sm:px-6 relative overflow-x-hidden">
+<body class="bg-[#FAF6F0] text-[#4A3B32] min-h-screen">
 
-  <!-- 全螢幕浮動提示 Toast -->
-  <div id="toastMessage" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-brown-900/90 backdrop-blur-md text-brand-100 text-xs sm:text-sm px-6 py-3 rounded-full shadow-2xl z-[9999] font-bold border border-brand-300 transition-all duration-300 pointer-events-none">
-    提示訊息
-  </div>
-
-  <!-- Background Warm Decor -->
-  <div class="fixed top-12 left-6 text-brand-300/40 text-4xl pointer-events-none animate-pulse">✨</div>
-  <div class="fixed top-32 right-10 text-brown-300/30 text-3xl pointer-events-none animate-bounce">☀️</div>
-  <div class="fixed bottom-16 left-10 text-brown-300/30 text-4xl pointer-events-none animate-bounce">🏡</div>
-  <div class="fixed bottom-24 right-8 text-brand-300/40 text-3xl pointer-events-none animate-pulse">💡</div>
-
-  <!-- Header Section -->
-  <header class="max-w-4xl mx-auto mb-8 text-center relative z-10">
-    <div class="inline-flex items-center justify-center mb-3">
-      <svg class="w-24 h-20 text-brown-600" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M125 35 L55 125 A 35 35 0 0 0 135 125 Z" fill="#F5EFDF" />
-        <path d="M125 35 L75 125 A 25 25 0 0 0 130 120 Z" fill="#E9DCAE" />
-        <path d="M85 35 C60 60 40 85 40 105 A 25 25 0 1 0 85 105 C85 85 65 75 40 105" stroke="#695748" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M115 25 C115 15 135 15 135 25 L140 38 L110 38 Z" fill="#695748" />
-        <path d="M110 38 Q125 44 140 38" stroke="#F5EFDF" stroke-width="3" fill="none"/>
-        <path d="M115 90 C115 65 155 65 155 85 C155 100 135 100 135 100 C155 100 160 125 135 130 C110 135 105 115 105 110" stroke="#695748" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-
-    <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-white text-brown-700 text-xs sm:text-sm font-black shadow-sm mb-3 border border-brown-200">
-      <span class="text-brand-500">💡</span> <span>參訪預約單</span>
-    </div>
-    <h1 class="text-2xl sm:text-4xl font-black text-brown-800 tracking-tight flex items-center justify-center gap-2 flex-wrap">
-      <span>臺北市私立六十三社區長照機構</span>
-    </h1>
-    <p class="text-sm sm:text-base text-brown-600 font-bold mt-1.5">
-      六十三日照中心 Taipei ｜ 溫暖如家的專業守護與照護陪伴 ☀️
-    </p>
-
-    <div class="mt-5 flex flex-wrap justify-center items-center gap-3 text-xs sm:text-sm">
-      <a href="tel:0223250630" class="flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-brown-50 text-brown-700 font-extrabold rounded-2xl shadow-sm border border-brown-300 btn-bounce">
-        <i class="fa-solid fa-phone text-brand-500"></i>
-        <span>諮詢專線：(02) 2325-0630 (按此撥打)</span>
-      </a>
-      <div class="flex items-center gap-2 px-4 py-2.5 bg-white text-brown-700 rounded-2xl shadow-sm border border-brown-200 font-bold">
-        <i class="fa-regular fa-clock text-brand-500"></i>
-        <span>服務時間：週一至週五 09:00 - 16:00</span>
-      </div>
-    </div>
+  <!-- 頂部機構資訊 -->
+  <header class="bg-[#5C4433] text-[#FAF6F0] py-3 px-4 text-center text-xs md:text-sm">
+    <span>☀️ 臺北市私立六十三社區長照機構</span>
+    <span class="mx-2 opacity-50">|</span>
+    <span>諮詢專線：<a href="tel:0223250630" class="underline hover:text-amber-200">(02) 2325-0630</a></span>
+    <span class="hidden sm:inline mx-2 opacity-50">|</span>
+    <span class="hidden sm:inline">服務時間：週一至週五 09:00 - 16:00</span>
   </header>
 
-  <!-- Sticky Tab Navigation -->
-  <nav class="max-w-4xl mx-auto sticky top-3 z-40 mb-6">
-    <div class="bg-white/95 backdrop-blur-md p-2 rounded-3xl shadow-md border border-brown-200 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
-      <a href="#section-intro" class="flex-1 min-w-[95px] text-center py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black text-brown-800 bg-brand-100 border border-brand-300 btn-bounce flex items-center justify-center gap-1">
-        <span>🏡</span> 機構簡介
+  <!-- 黏性導覽列 -->
+  <nav class="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur border-b border-[#E6DACB]">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2 font-bold text-[#5C4433]">
+        <span class="w-8 h-8 rounded-full bg-[#8C6239] text-white flex items-center justify-center text-sm shadow">63</span>
+        <span class="text-sm sm:text-base">六十三日照中心</span>
       </a>
-      <a href="#section-elder" class="flex-1 min-w-[95px] text-center py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black text-brown-600 hover:bg-brown-50 btn-bounce flex items-center justify-center gap-1">
-        <span>👴</span> 長輩資料
-      </a>
-      <a href="#section-family" class="flex-1 min-w-[115px] text-center py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black text-brown-600 hover:bg-brown-50 btn-bounce flex items-center justify-center gap-1">
-        <span>👨‍👩‍👧</span> 家屬與評估
-      </a>
-      <a href="#section-time" class="flex-1 min-w-[95px] text-center py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-black text-brown-600 hover:bg-brown-50 btn-bounce flex items-center justify-center gap-1">
-        <span>⏰</span> 時間選擇
-      </a>
+      <div class="flex gap-3 sm:gap-5 text-xs sm:text-sm text-[#7A6352]">
+        <a href="#sec1" class="hover:text-[#5C4433]">長輩資料</a>
+        <a href="#sec2" class="hover:text-[#5C4433]">家屬評估</a>
+        <a href="#sec3" class="hover:text-[#5C4433]">時間選擇</a>
+      </div>
     </div>
   </nav>
 
-  <!-- Main Container Card -->
-  <main class="max-w-4xl mx-auto brand-card p-5 sm:p-8 md:p-10 relative">
-
-    <div class="absolute -top-3.5 -right-2 bg-brown-600 text-brand-100 font-black text-xs px-4 py-1 rounded-full shadow-md border border-white transform rotate-3">
-      💡 63 Care Center
+  <main id="top" class="max-w-3xl mx-auto px-4 py-8 space-y-6">
+    <!-- 主標題卡片 -->
+    <div class="bg-white rounded-3xl shadow-sm border border-[#E6DACB] p-6 md:p-8 text-center">
+      <div class="inline-block bg-[#F3ECE2] text-[#7A5636] text-xs font-bold px-3 py-1 rounded-full mb-3">
+        歡迎預約環境參觀與長照試算
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold text-[#5C4433] mb-2">參訪預約單</h1>
+      <p class="text-sm text-[#8C7A6B]">填寫完成後將自動為您保留時段並寄送確認通知信，參訪當天請攜帶長輩身分證或健保卡。</p>
     </div>
 
-    <form id="bookingForm" onsubmit="handleFormSubmit(event)">
+    <form id="bookingForm" class="space-y-6" novalidate>
+      <!-- 第一章：長輩基本資料 -->
+      <section id="sec1" class="bg-white rounded-3xl shadow-sm border border-[#E6DACB] p-6 md:p-8 scroll-mt-20">
+        <h2 class="text-lg font-bold text-[#5C4433] mb-5 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-[#EFE5D8] text-[#8C6239] flex items-center justify-center text-sm">1</span>
+          長輩基本資料
+        </h2>
 
-      <!-- Hidden Form Values -->
-      <input type="hidden" id="hidden_receipt_number" value="">
-      <input type="hidden" id="hidden_gender" value="爺爺 👴">
-      <input type="hidden" id="hidden_hobbies" value="">
-      <input type="hidden" id="hidden_relationship" value="兒子">
-      <input type="hidden" id="hidden_1966" value="是">
-      <input type="hidden" id="hidden_care_level" value="尚未評估／不知道">
-      <input type="hidden" id="hidden_time_slots" value="">
-
-      <!-- SECTION 0: 機構簡介 -->
-      <section id="section-intro" class="scroll-mt-24 mb-10 pb-8 border-b border-dashed border-brown-200">
-        <div class="bg-gradient-to-r from-brand-100 via-brown-50 to-brown-100 p-5 sm:p-6 rounded-3xl border border-brown-200 relative overflow-hidden shadow-sm">
-          <div class="absolute right-[-10px] bottom-[-15px] opacity-15 text-8xl pointer-events-none">🏡</div>
-          <div class="flex items-center gap-2 mb-2">
-            <span class="px-3 py-1 rounded-full bg-brown-600 text-white font-black text-xs shadow-sm">💡 歡迎預約</span>
-            <span class="text-xs font-bold text-brown-700">臺北市社會局立案機構</span>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">長輩姓名 <span class="text-red-500">*</span></label>
+            <input type="text" id="elderlyName" placeholder="請輸入長輩全名"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <p id="errElderlyName" class="text-red-500 text-xs mt-1 hidden">請輸入長輩姓名喔 💡</p>
           </div>
-          <h2 class="text-xl sm:text-2xl font-black text-brown-800">臺北市私立六十三社區長照機構</h2>
-          <p class="text-xs sm:text-sm text-brown-700 font-bold mt-2 leading-relaxed">
-            我們以溫暖明亮的氛圍，陪伴長輩享受豐富的生活與完善的照顧。預約參訪當日將由專員為您親切導覽環境、特色復能活動與長照補助試算 ☀️
+          <div>
+            <label class="block text-sm font-medium mb-1">長輩性別 <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="elderlyGender" value="爺爺" class="peer sr-only" checked />
+                <div class="py-2.5 text-center rounded-xl border border-[#D8C7B5] peer-checked:bg-[#8C6239] peer-checked:text-white peer-checked:border-[#8C6239] transition text-sm">
+                  👴 爺爺（男）
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="elderlyGender" value="奶奶" class="peer sr-only" />
+                <div class="py-2.5 text-center rounded-xl border border-[#D8C7B5] peer-checked:bg-[#8C6239] peer-checked:text-white peer-checked:border-[#8C6239] transition text-sm">
+                  👵 奶奶（女）
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">長輩年齡 <span class="text-red-500">*</span></label>
+            <input type="number" id="elderlyAge" min="1" max="120" placeholder="例如：78"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <p id="ageHint" class="text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs mt-1.5 hidden">
+              溫馨提示：65 歲以上長輩（或 50 歲以上失智症者）通常可申請長照 2.0 補助喔！
+            </p>
+            <p id="errElderlyAge" class="text-red-500 text-xs mt-1 hidden">請輸入正確的年齡</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">居住地區/路段 <span class="text-red-500">*</span></label>
+            <input type="text" id="elderlyArea" placeholder="例如：臺北市大安區和平東路"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <p id="errElderlyArea" class="text-red-500 text-xs mt-1 hidden">請填寫居住地區或路段</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2">長輩興趣愛好（可複選或自行新增）</label>
+          <div id="hobbyTags" class="flex flex-wrap gap-2 mb-3">
+            <button type="button" data-hobby="唱歌" class="hobby-btn px-3 py-1.5 rounded-full border border-[#D8C7B5] text-sm hover:bg-[#F3ECE2] transition">🎤 唱歌</button>
+            <button type="button" data-hobby="園藝" class="hobby-btn px-3 py-1.5 rounded-full border border-[#D8C7B5] text-sm hover:bg-[#F3ECE2] transition">🌱 園藝</button>
+            <button type="button" data-hobby="聊天" class="hobby-btn px-3 py-1.5 rounded-full border border-[#D8C7B5] text-sm hover:bg-[#F3ECE2] transition">☕ 聊天</button>
+            <button type="button" data-hobby="畫畫" class="hobby-btn px-3 py-1.5 rounded-full border border-[#D8C7B5] text-sm hover:bg-[#F3ECE2] transition">🎨 畫畫</button>
+            <button type="button" data-hobby="散步" class="hobby-btn px-3 py-1.5 rounded-full border border-[#D8C7B5] text-sm hover:bg-[#F3ECE2] transition">🚶 散步</button>
+            <button type="button" data-hobby="麻將/桌遊" class="hobby-btn px-3 py-1.5 rounded-full border border-[#D8C7B5] text-sm hover:bg-[#F3ECE2] transition">🀄 麻將/桌遊</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="customHobby" placeholder="新增其他興趣..."
+              class="flex-1 px-3 py-2 rounded-xl border border-[#D8C7B5] text-sm focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <button type="button" onclick="addCustomHobby()"
+              class="px-4 py-2 bg-[#EFE5D8] text-[#5C4433] rounded-xl text-sm font-medium hover:bg-[#E2D3C0] transition">
+              + 新增
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二章：家屬聯絡與長照評估 -->
+      <section id="sec2" class="bg-white rounded-3xl shadow-sm border border-[#E6DACB] p-6 md:p-8 scroll-mt-20">
+        <h2 class="text-lg font-bold text-[#5C4433] mb-5 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-[#EFE5D8] text-[#8C6239] flex items-center justify-center text-sm">2</span>
+          家屬聯絡與長照評估
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">聯絡家屬姓名 <span class="text-red-500">*</span></label>
+            <input type="text" id="familyName" placeholder="請輸入您的姓名"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <p id="errFamilyName" class="text-red-500 text-xs mt-1 hidden">請輸入聯絡家屬姓名</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">與長輩關係 <span class="text-red-500">*</span></label>
+            <select id="relationship" class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#A67C52]">
+              <option value="子女">子女</option>
+              <option value="配偶">配偶</option>
+              <option value="孫子女">孫子女</option>
+              <option value="其他親友">其他親友</option>
+              <option value="個管師/社工">個管師 / 社工</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">聯絡手機（10 碼） <span class="text-red-500">*</span></label>
+            <input type="tel" id="familyPhone" maxlength="10" placeholder="0912345678"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <p id="errFamilyPhone" class="text-red-500 text-xs mt-1 hidden">請輸入正確的 10 位數手機號碼</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">電子郵件（接收確認信） <span class="text-red-500">*</span></label>
+            <input type="email" id="familyEmail" placeholder="example@gmail.com"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+            <p id="errFamilyEmail" class="text-red-500 text-xs mt-1 hidden">請輸入正確的電子郵件格式</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">是否曾撥打 1966 評估？</label>
+            <select id="assessment1966" class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#A67C52]">
+              <option value="尚未撥打">尚未撥打</option>
+              <option value="已撥打並完成評估">已撥打並完成評估</option>
+              <option value="已撥打，等待評估中">已撥打，等待評估中</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">長照失能等級</label>
+            <select id="assessmentLevel" class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#A67C52]">
+              <option value="尚未評估">尚未評估</option>
+              <option value="第 2 級">第 2 級</option>
+              <option value="第 3 級">第 3 級</option>
+              <option value="第 4 級">第 4 級</option>
+              <option value="第 5 級">第 5 級</option>
+              <option value="第 6 級">第 6 級</option>
+              <option value="第 7 級">第 7 級</option>
+              <option value="第 8 級">第 8 級</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">個管師姓名與單位（選填）</label>
+          <input type="text" id="caseManagerUnit" placeholder="若有配合的 A 單位個管師可填寫"
+            class="w-full px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+        </div>
+      </section>
+
+      <!-- 第三章：預約參訪時間 -->
+      <section id="sec3" class="bg-white rounded-3xl shadow-sm border border-[#E6DACB] p-6 md:p-8 scroll-mt-20">
+        <h2 class="text-lg font-bold text-[#5C4433] mb-5 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-[#EFE5D8] text-[#8C6239] flex items-center justify-center text-sm">3</span>
+          預約參訪時間
+        </h2>
+
+        <div class="mb-5">
+          <label class="block text-sm font-medium mb-1">選擇參訪日期 <span class="text-red-500">*</span></label>
+          <input type="date" id="visitDate"
+            class="w-full md:w-1/2 px-4 py-2.5 rounded-xl border border-[#D8C7B5] focus:outline-none focus:ring-2 focus:ring-[#A67C52]" />
+          <p id="weekendHint" class="text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 text-xs mt-2 hidden">
+            假日溫馨提醒：您選擇的是週六或週日，將由假日值班專員為您接待，建議可優先預約平日喔！
           </p>
-          <div class="mt-4 pt-3 border-t border-brown-200 flex flex-wrap gap-4 text-xs font-bold text-brown-700">
-            <span>📍 臺北市私立六十三社區長照機構</span>
-            <span>⏰ 週一至週五 09:00 - 16:00</span>
+          <p id="slotLoading" class="text-[#8C7A6B] text-xs mt-2 hidden">正在為您查詢該日期的可預約時段...</p>
+          <p id="errVisitDate" class="text-red-500 text-xs mt-1 hidden">請選擇參訪日期</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-2">
+            選擇參訪時段 <span class="text-red-500">*</span>
+            <span class="text-xs text-[#8C7A6B] font-normal ml-1">（反白劃線代表該時段已額滿）</span>
+          </label>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="timeSlots">
+            <button type="button" data-time="09:00-10:00"
+              class="time-btn py-3 px-2 rounded-xl border border-[#D8C7B5] text-sm font-medium hover:bg-[#F3ECE2] transition">
+              09:00-10:00
+            </button>
+            <button type="button" data-time="10:00-11:00"
+              class="time-btn py-3 px-2 rounded-xl border border-[#D8C7B5] text-sm font-medium hover:bg-[#F3ECE2] transition">
+              10:00-11:00
+            </button>
+            <button type="button" data-time="14:00-15:00"
+              class="time-btn py-3 px-2 rounded-xl border border-[#D8C7B5] text-sm font-medium hover:bg-[#F3ECE2] transition">
+              14:00-15:00
+            </button>
+            <button type="button" data-time="15:00-16:00"
+              class="time-btn py-3 px-2 rounded-xl border border-[#D8C7B5] text-sm font-medium hover:bg-[#F3ECE2] transition">
+              15:00-16:00
+            </button>
           </div>
+          <p id="errVisitTime" class="text-red-500 text-xs mt-2 hidden">請至少選擇一個可預約的時段</p>
         </div>
       </section>
 
-      <!-- SECTION 1: 長輩資料 -->
-      <section id="section-elder" class="scroll-mt-24 mb-10 pb-8 border-b border-dashed border-brown-200 space-y-6">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">👴</span>
-          <h2 class="text-xl font-black text-brown-800">第一章：長輩基本資料</h2>
-          <span class="text-xs font-black px-3 py-1 bg-brand-100 text-brown-700 rounded-full border border-brand-300">1 / 3 頁</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-1.5">
-            <label class="block text-sm font-black text-brown-800">
-              長輩姓名 <span class="text-rose-600">*</span>
-            </label>
-            <input type="text" id="elderName" placeholder="例如：陳大明" required
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-200 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-bold shadow-sm">
-            <p class="text-xs text-rose-600 font-bold hidden" id="err-elderName">請輸入長輩姓名喔 💡</p>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-sm font-black text-brown-800">
-              長輩性別 <span class="text-rose-600">*</span>
-            </label>
-            <div class="grid grid-cols-2 gap-3">
-              <button type="button" onclick="selectGender('爺爺 👴')" data-gender="爺爺 👴"
-                class="gender-btn active py-3 px-4 rounded-2xl border-2 border-brown-500 bg-brand-100 text-brown-800 font-black transition flex items-center justify-center gap-2 btn-bounce shadow-sm">
-                <span>👴 爺爺</span>
-              </button>
-              <button type="button" onclick="selectGender('奶奶 👵')" data-gender="奶奶 👵"
-                class="gender-btn py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-black transition flex items-center justify-center gap-2 hover:border-brown-300 btn-bounce">
-                <span>👵 奶奶</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-sm font-black text-brown-800">
-              長輩年齡 <span class="text-rose-600">*</span>
-            </label>
-            <input type="number" id="elderAge" min="1" max="120" placeholder="例如：78" required
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-200 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-bold shadow-sm"
-              oninput="checkAgeLogic()">
-            
-            <div id="pinkAgeNotice" class="hidden p-3.5 rounded-2xl bg-brand-100 border border-brand-300 text-brown-800 text-xs font-bold flex items-start gap-2.5 mt-2 transition shadow-sm">
-              <span class="text-lg">💡</span>
-              <div>
-                <span class="font-black text-brown-800">溫馨提示：</span>
-                依政府規定滿 65 歲以上可優先申請政府長照補助；若未滿 65 歲也非常歡迎蒞臨參訪與現場諮詢！
-              </div>
-            </div>
-            <p class="text-xs text-rose-600 font-bold hidden" id="err-elderAge">請輸入有效的年齡 💡</p>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-sm font-black text-brown-800">
-              居住地區 / 路段 <span class="text-rose-600">*</span>
-              <span class="text-xs font-bold text-brown-500 ml-1">(限中文與數字)</span>
-            </label>
-            <input type="text" id="elderArea" placeholder="例如：台北市大安區仁愛路" required
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-200 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-bold shadow-sm"
-              oninput="cleanAreaInput(this, event)"
-              onblur="cleanAreaInput(this)">
-            <p class="text-xs text-rose-600 font-bold hidden" id="err-elderArea">請輸入居住地區與路段 (限制中文與數字)</p>
-          </div>
-        </div>
-
-        <div class="space-y-2 pt-2">
-          <label class="block text-sm font-black text-brown-800">
-            長輩興趣愛好 <span class="text-xs text-brown-500 font-bold">(點選標籤自動帶入，可複選 ✨)</span>
-          </label>
-          <div class="flex flex-wrap gap-2.5" id="hobbyTagsContainer">
-            <button type="button" onclick="toggleHobbyTag(this, '🎤 唱歌')" class="hobby-tag px-4 py-2 rounded-2xl text-xs font-black border-2 border-slate-200 bg-white text-brown-700 hover:border-brown-300 btn-bounce shadow-sm">
-              🎤 唱歌
-            </button>
-            <button type="button" onclick="toggleHobbyTag(this, '🪴 園藝')" class="hobby-tag px-4 py-2 rounded-2xl text-xs font-black border-2 border-slate-200 bg-white text-brown-700 hover:border-brown-300 btn-bounce shadow-sm">
-              🪴 園藝
-            </button>
-            <button type="button" onclick="toggleHobbyTag(this, '🗣️ 聊天')" class="hobby-tag px-4 py-2 rounded-2xl text-xs font-black border-2 border-slate-200 bg-white text-brown-700 hover:border-brown-300 btn-bounce shadow-sm">
-              🗣️ 聊天
-            </button>
-            <button type="button" onclick="toggleHobbyTag(this, '📺 看電視')" class="hobby-tag px-4 py-2 rounded-2xl text-xs font-black border-2 border-slate-200 bg-white text-brown-700 hover:border-brown-300 btn-bounce shadow-sm">
-              📺 看電視
-            </button>
-            <button type="button" onclick="toggleHobbyTag(this, '🧘 氣功運動')" class="hobby-tag px-4 py-2 rounded-2xl text-xs font-black border-2 border-slate-200 bg-white text-brown-700 hover:border-brown-300 btn-bounce shadow-sm">
-              🧘 氣功運動
-            </button>
-            <button type="button" onclick="toggleHobbyTag(this, '♟️ 下棋牌藝')" class="hobby-tag px-4 py-2 rounded-2xl text-xs font-black border-2 border-slate-200 bg-white text-brown-700 hover:border-brown-300 btn-bounce shadow-sm">
-              ♟️ 下棋牌藝
-            </button>
-          </div>
-          <div class="flex gap-2 mt-3">
-            <input type="text" id="customHobby" placeholder="其他興趣，輸入後按新增" class="text-xs px-4 py-2.5 border-2 border-brown-200 rounded-xl outline-none max-w-xs font-bold focus:border-brown-500">
-            <button type="button" onclick="addCustomHobby()" class="px-4 py-2.5 bg-brown-600 hover:bg-brown-700 text-white text-xs font-black rounded-xl btn-bounce shadow-sm">
-              + 新增 ✨
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 2: 家屬與評估 -->
-      <section id="section-family" class="scroll-mt-24 mb-10 pb-8 border-b border-dashed border-brown-200 space-y-6">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">👨‍👩‍👧</span>
-          <h2 class="text-xl font-black text-brown-800">第二章：家屬聯絡與長照評估</h2>
-          <span class="text-xs font-black px-3 py-1 bg-brand-100 text-brown-700 rounded-full border border-brand-300">2 / 3 頁</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-1.5">
-            <label class="block text-sm font-black text-brown-800">
-              家屬 / 聯絡人姓名 <span class="text-rose-600">*</span>
-            </label>
-            <input type="text" id="familyName" placeholder="例如：陳小明" required
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-200 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-bold shadow-sm">
-            <p class="text-xs text-rose-600 font-bold hidden" id="err-familyName">請輸入家屬姓名 💡</p>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-sm font-black text-brown-800">
-              聯絡電話 <span class="text-rose-600">*</span>
-              <span class="text-xs text-brown-500 font-bold">(10 位數，如 0912345678)</span>
-            </label>
-            <input type="tel" id="familyPhone" placeholder="0912345678" maxlength="10" required
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-200 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-bold shadow-sm"
-              oninput="cleanPhoneInput(this)">
-            <p class="text-xs text-rose-600 font-bold hidden" id="err-familyPhone">請輸入正確 10 位數手機號碼 💡</p>
-          </div>
-
-          <div class="space-y-1.5 md:col-span-2">
-            <label class="block text-sm font-black text-brown-800">
-              電子郵件 Email <span class="text-rose-600">*</span>
-              <span class="text-xs text-brown-600 font-bold">(接收預約確認信件)</span>
-            </label>
-            <input type="email" id="familyEmail" placeholder="example@email.com" required
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-200 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-bold shadow-sm"
-              oninput="validateEmailField()">
-            <p class="text-xs text-rose-600 font-bold hidden" id="err-familyEmail">請輸入正確格式 Email (需包含 @ 及網域)</p>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <label class="block text-sm font-black text-brown-800">
-            與長輩關係 <span class="text-rose-600">*</span>
-          </label>
-          <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2" id="relContainer">
-            <button type="button" onclick="selectRel('兒子')" data-rel="兒子" class="rel-btn active py-2.5 px-2 rounded-2xl border-2 border-brown-500 bg-brand-100 text-brown-800 font-black text-xs sm:text-sm btn-bounce">兒子</button>
-            <button type="button" onclick="selectRel('女兒')" data-rel="女兒" class="rel-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs sm:text-sm hover:border-brown-300 btn-bounce">女兒</button>
-            <button type="button" onclick="selectRel('媳婦')" data-rel="媳婦" class="rel-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs sm:text-sm hover:border-brown-300 btn-bounce">媳婦</button>
-            <button type="button" onclick="selectRel('女婿')" data-rel="女婿" class="rel-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs sm:text-sm hover:border-brown-300 btn-bounce">女婿</button>
-            <button type="button" onclick="selectRel('配偶')" data-rel="配偶" class="rel-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs sm:text-sm hover:border-brown-300 btn-bounce">配偶</button>
-            <button type="button" onclick="selectRel('孫子女')" data-rel="孫子女" class="rel-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs sm:text-sm hover:border-brown-300 btn-bounce">孫子女</button>
-            <button type="button" onclick="selectRel('其他')" data-rel="其他" class="rel-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs sm:text-sm hover:border-brown-300 btn-bounce">其他</button>
-          </div>
-        </div>
-
-        <div class="space-y-2 pt-2">
-          <label class="block text-sm font-black text-brown-800">
-            是否曾撥打 1966 申請長照評估？ <span class="text-rose-600">*</span>
-          </label>
-          <div class="grid grid-cols-2 gap-4">
-            <button type="button" onclick="select1966('是')" data-val="是" id="btn1966Yes"
-              class="eval1966-btn active p-4 rounded-2xl border-2 border-brown-500 bg-brand-100 text-left transition flex items-center gap-3 btn-bounce shadow-sm">
-              <span class="check-icon w-6 h-6 rounded-full bg-brown-600 text-white flex items-center justify-center text-xs font-black">✓</span>
-              <span class="text-span font-black text-brown-800 text-sm">是，已撥打過 1966 ✨</span>
-            </button>
-            <button type="button" onclick="select1966('否')" data-val="否" id="btn1966No"
-              class="eval1966-btn p-4 rounded-2xl border-2 border-slate-200 bg-white text-left transition flex items-center gap-3 hover:border-brown-300 btn-bounce">
-              <span class="check-icon w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent">✓</span>
-              <span class="text-span font-black text-slate-600 text-sm">否，尚未撥打過 💭</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-2 pt-2">
-          <label class="block text-sm font-black text-brown-800">
-            長照失能評估等級 <span class="text-rose-600">*</span>
-          </label>
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5" id="careLevelContainer">
-            <button type="button" onclick="selectCareLevel('尚未評估／不知道')" data-level="尚未評估／不知道" class="care-btn active py-2.5 px-2 rounded-2xl border-2 border-brown-500 bg-brand-100 text-brown-800 font-black text-xs btn-bounce">尚未評估／不知道</button>
-            <button type="button" onclick="selectCareLevel('第 1 級')" data-level="第 1 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 1 級</button>
-            <button type="button" onclick="selectCareLevel('第 2 級')" data-level="第 2 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 2 級</button>
-            <button type="button" onclick="selectCareLevel('第 3 級')" data-level="第 3 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 3 級</button>
-            <button type="button" onclick="selectCareLevel('第 4 級')" data-level="第 4 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 4 級</button>
-            <button type="button" onclick="selectCareLevel('第 5 級')" data-level="第 5 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 5 級</button>
-            <button type="button" onclick="selectCareLevel('第 6 級')" data-level="第 6 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 6 級</button>
-            <button type="button" onclick="selectCareLevel('第 7 級')" data-level="第 7 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 7 級</button>
-            <button type="button" onclick="selectCareLevel('第 8 級')" data-level="第 8 級" class="care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce">第 8 級</button>
-          </div>
-        </div>
-
-        <div class="space-y-1.5 pt-2">
-          <label class="block text-sm font-black text-brown-800">
-            個管師姓名與服務單位 <span class="text-xs text-brown-400 font-bold">(選填)</span>
-          </label>
-          <input type="text" id="caseManager" placeholder="例如：大安區長照中心 王個管師"
-            class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-200 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-bold shadow-sm">
-        </div>
-      </section>
-
-      <!-- SECTION 3: 時間選擇 -->
-      <section id="section-time" class="scroll-mt-24 mb-6 space-y-6">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">⏰</span>
-          <h2 class="text-xl font-black text-brown-800">第三章：預約參訪時間</h2>
-          <span class="text-xs font-black px-3 py-1 bg-brand-100 text-brown-700 rounded-full border border-brand-300">3 / 3 頁</span>
-        </div>
-
-        <div class="space-y-2">
-          <label class="block text-sm font-black text-brown-800">
-            選擇參訪日期 <span class="text-rose-600">*</span>
-          </label>
-          <div class="max-w-xs">
-            <input type="date" id="visitDate" required
-              class="w-full px-4 py-3.5 rounded-2xl border-2 border-brown-300 focus:border-brown-500 focus:ring-4 focus:ring-brand-100 outline-none transition bg-white text-brown-900 font-black shadow-sm cursor-pointer"
-              onchange="checkWeekendNotice()">
-          </div>
-
-          <div id="weekendNotice" class="hidden p-3.5 rounded-2xl bg-brand-100 border border-brand-300 text-brown-800 text-xs font-bold flex items-center gap-2 mt-2 shadow-sm">
-            <span class="text-base">🌼</span>
-            <span>您選擇了週末例假日，平日提供常態導覽；假日參訪將由值班專員特別為您接待導覽！</span>
-          </div>
-          <p class="text-xs text-rose-600 font-bold hidden" id="err-visitDate">請選擇有效的預約日期 💡</p>
-        </div>
-
-        <div class="space-y-3 pt-2">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <label class="block text-sm font-black text-brown-800">
-              選擇參觀時段 <span class="text-rose-600">*</span>
-              <span class="text-xs text-brown-600 font-bold ml-1">(可複選 1 ~ 4 個時段 ✨)</span>
-            </label>
-            <span id="slotCountBadge" class="px-3.5 py-1 rounded-full bg-brown-600 text-brand-100 font-black text-xs shadow-sm">
-              已選擇 0 / 4 個時段 ✨
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="timeSlotsGrid">
-            <button type="button" onclick="toggleTimeSlot(this, '09:00 - 10:00 (上午)')" data-slot="09:00 - 10:00 (上午)"
-              class="slot-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brown-300 text-left transition flex items-center justify-between btn-bounce shadow-sm">
-              <div>
-                <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-brand-100 text-brown-800">上午場 A ☀️</span>
-                <div class="text-lg font-black text-brown-900 mt-1">09:00 - 10:00</div>
-                <div class="text-xs text-brown-500 font-bold">環境設施導覽與健康評估</div>
-              </div>
-              <div class="slot-check w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent transition">✓</div>
-            </button>
-
-            <button type="button" onclick="toggleTimeSlot(this, '10:00 - 11:00 (上午)')" data-slot="10:00 - 11:00 (上午)"
-              class="slot-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brown-300 text-left transition flex items-center justify-between btn-bounce shadow-sm">
-              <div>
-                <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-brand-100 text-brown-800">上午場 B 🌿</span>
-                <div class="text-lg font-black text-brown-900 mt-1">10:00 - 11:00</div>
-                <div class="text-xs text-brown-500 font-bold">課程觀摩與團體活動體驗</div>
-              </div>
-              <div class="slot-check w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent transition">✓</div>
-            </button>
-
-            <button type="button" onclick="toggleTimeSlot(this, '14:00 - 15:00 (下午)')" data-slot="14:00 - 15:00 (下午)"
-              class="slot-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brown-300 text-left transition flex items-center justify-between btn-bounce shadow-sm">
-              <div>
-                <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-brown-100 text-brown-800">下午場 A ☕</span>
-                <div class="text-lg font-black text-brown-900 mt-1">14:00 - 15:00</div>
-                <div class="text-xs text-brown-500 font-bold">下午茶體驗與復能運動展示</div>
-              </div>
-              <div class="slot-check w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent transition">✓</div>
-            </button>
-
-            <button type="button" onclick="toggleTimeSlot(this, '15:00 - 16:00 (下午)')" data-slot="15:00 - 16:00 (下午)"
-              class="slot-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brown-300 text-left transition flex items-center justify-between btn-bounce shadow-sm">
-              <div>
-                <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-brown-100 text-brown-800">下午場 B 💡</span>
-                <div class="text-lg font-black text-brown-900 mt-1">15:00 - 16:00</div>
-                <div class="text-xs text-brown-500 font-bold">補助試算與個案深度諮詢</div>
-              </div>
-              <div class="slot-check w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent transition">✓</div>
-            </button>
-          </div>
-          <p class="text-xs text-rose-600 font-bold hidden" id="err-timeSlots">請至少選取 1 個參觀時段 💡</p>
-        </div>
-      </section>
-
-      <!-- SUBMIT BUTTON -->
-      <div class="pt-6 border-t border-dashed border-brown-200 text-center">
-        <button type="submit" class="w-full sm:w-auto px-10 py-4 rounded-full bg-gradient-to-r from-brown-600 to-brown-700 hover:from-brown-700 hover:to-brown-800 text-white font-black text-base sm:text-lg shadow-xl transition btn-bounce flex items-center justify-center gap-2 mx-auto">
-          <span>產生預約單 ☀️</span>
+      <!-- 送出按鈕 -->
+      <div class="text-center pb-10">
+        <button type="button" onclick="openReceipt()"
+          class="w-full md:w-auto px-12 py-4 bg-[#8C6239] hover:bg-[#734F2C] text-white font-bold text-lg rounded-2xl shadow-md transition">
+          產生預約單 ☀️
         </button>
-        <p class="text-xs text-brown-500 font-bold mt-2.5">點擊後將產出預約憑證單，檢視無誤即可送出 ✨</p>
       </div>
-
     </form>
   </main>
 
-  <!-- 拍立得風 參訪預約憑證 MODAL -->
-  <div id="receiptModal" class="fixed inset-0 z-50 bg-brown-900/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-    <div class="polaroid-card max-w-lg w-full p-6 sm:p-8 relative my-auto border-2 border-brown-300">
-      <div class="polaroid-tape"></div>
-
-      <button type="button" onclick="closeReceiptModal()" class="absolute right-4 top-4 w-9 h-9 rounded-full bg-brown-100 text-brown-700 hover:bg-brown-200 flex items-center justify-center font-black no-print transition">
-        ✕
-      </button>
-
-      <div id="printableReceipt" class="space-y-4 pt-2">
-        <div class="bg-gradient-to-r from-brand-100 to-brown-100 p-4 rounded-2xl border border-brown-200 text-center relative overflow-hidden">
-          <div class="text-xs font-black text-brown-600 uppercase tracking-wider">臺北市私立六十三社區長照機構</div>
-          <h2 class="text-2xl font-black text-brown-800 mt-1">參訪預約存根聯 ☀️</h2>
-          <div class="inline-block mt-2 px-3 py-1 bg-white text-brown-800 rounded-full text-xs font-mono font-black border border-brown-300" id="receiptNumber">
-            NO-63-20261027-8888
-          </div>
-        </div>
-
-        <div class="bg-brown-50/70 p-4 rounded-2xl border border-brown-200 text-xs sm:text-sm space-y-2.5 font-bold">
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">預約參訪日期</span>
-            <span class="font-black text-brown-900" id="sumDate">-</span>
-          </div>
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">選取時段 (共 <span id="sumSlotCount">0</span> 個)</span>
-            <span class="font-black text-brown-900 text-right max-w-[200px]" id="sumSlots">-</span>
-          </div>
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">長輩姓名 / 性別 / 年齡</span>
-            <span class="font-bold text-brown-800" id="sumElder">-</span>
-          </div>
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">居住地區/路段</span>
-            <span class="font-bold text-brown-800" id="sumArea">-</span>
-          </div>
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">長輩興趣愛好</span>
-            <span class="font-bold text-brown-800 max-w-[180px] text-right truncate" id="sumHobbies">無</span>
-          </div>
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">家屬姓名 / 關係</span>
-            <span class="font-bold text-brown-800" id="sumFamily">-</span>
-          </div>
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">聯絡電話</span>
-            <span class="font-bold text-brown-800" id="sumPhone">-</span>
-          </div>
-          <div class="flex justify-between pb-2 border-b border-brown-200">
-            <span class="text-brown-500">通知 Email</span>
-            <span class="font-bold text-brown-800" id="sumEmail">-</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-brown-500">1966 評估 / 等級</span>
-            <span class="font-bold text-brown-800" id="sumCare">-</span>
-          </div>
-        </div>
-
-        <div class="text-xs text-brown-800 bg-brand-100 p-3 rounded-2xl border border-brand-300 font-bold">
-          💡 參訪當天請攜帶長輩身分證或健保卡，個管師將親自為您說明環境與試算補助！
-        </div>
+  <!-- 拍立得風格確認存根聯 Modal -->
+  <div id="receiptModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+    <div id="receiptCard" class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl border-4 border-[#F3ECE2] relative">
+      <div class="text-center border-b border-dashed border-[#D8C7B5] pb-4 mb-4">
+        <div class="text-3xl mb-1">☀️</div>
+        <h3 class="text-xl font-bold text-[#5C4433]">參訪預約存根聯</h3>
+        <p id="rId" class="text-xs font-mono text-[#8C6239] mt-1 font-bold"></p>
       </div>
 
-      <div class="mt-5 space-y-2.5 no-print">
+      <div id="receiptContent" class="text-sm space-y-2 text-[#4A3B32] mb-6"></div>
+
+      <div class="space-y-2.5 no-print">
+        <button id="submitBtn" type="button" onclick="submitReservation()"
+          class="w-full py-3 bg-[#8C6239] hover:bg-[#734F2C] text-white font-bold rounded-xl transition">
+          正式送出參訪預約單 ✨
+        </button>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="copyReceiptSummary()" class="py-3 px-3 rounded-2xl border-2 border-brown-400 text-brown-800 font-black text-xs sm:text-sm hover:bg-brown-50 transition btn-bounce flex items-center justify-center gap-1">
-            <i class="fa-regular fa-copy"></i> 複製預約摘要
+          <button type="button" onclick="copySummary()"
+            class="py-2.5 bg-[#F3ECE2] hover:bg-[#E6DACB] text-[#5C4433] text-sm font-medium rounded-xl transition">
+            📋 複製摘要
           </button>
-          <button type="button" onclick="window.print()" class="py-3 px-3 rounded-2xl bg-brand-100 border-2 border-brand-300 text-brown-800 font-black text-xs sm:text-sm transition btn-bounce flex items-center justify-center gap-1">
-            <i class="fa-solid fa-print"></i> 列印 / 存為 PDF
+          <button type="button" onclick="window.print()"
+            class="py-2.5 bg-[#F3ECE2] hover:bg-[#E6DACB] text-[#5C4433] text-sm font-medium rounded-xl transition">
+            🖨️ 列印 / PDF
           </button>
         </div>
-
-        <button type="button" id="finalSubmitBtn" onclick="confirmAndSubmitForm()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-brown-600 to-brown-700 hover:from-brown-700 hover:to-brown-800 text-white font-black text-sm shadow-md transition btn-bounce flex items-center justify-center gap-2">
-          <span>正式送出參訪預約單 ✨</span>
+        <button type="button" onclick="closeReceipt()"
+          class="w-full py-2 text-xs text-[#8C7A6B] hover:text-[#5C4433] transition">
+          返回修改資料
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Application Logic JavaScript -->
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJBaUY-YWNQqL5wiC7f7vi0VOU0OXEDX3yE0-k-DrdJI6CeTLLav2NMC9Bk2vdgGZkrw/exec";
+    // ⚠️ 請將這裡換成您自己的 Google Apps Script 部署網址（結尾是 /exec）
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynzJ6Ec2xtM-YAdl2ggMHHWS9n3BrWK5M2AiVjuW0z2MCSaAWGadvHTcgxc--CK37nyQ/exec";
 
-    let selectedGender = '爺爺 👴';
-    let selectedHobbies = [];
-    let selectedRelationship = '兒子';
-    let selected1966 = '是';
-    let selectedCareLevel = '尚未評估／不知道';
-    let selectedTimeSlots = [];
+    let selectedHobbies = new Set();
+    let selectedTime = "";
+    let currentPayload = null;
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const todayStr = new Date().toISOString().split('T')[0];
-      const dateInput = document.getElementById('visitDate');
-      if (dateInput) {
-        dateInput.min = todayStr;
-        dateInput.value = todayStr;
-      }
+    // 初始化日期（預設今天）
+    const dateInput = document.getElementById("visitDate");
+    const todayStr = new Date().toISOString().split("T")[0];
+    dateInput.min = todayStr;
+    dateInput.value = todayStr;
 
-      const areaInput = document.getElementById('elderArea');
-      if (areaInput) {
-        areaInput.addEventListener('compositionend', (e) => {
-          cleanAreaInput(e.target);
-        });
+    // 居住地區 IME 中文組字防呆
+    const areaInput = document.getElementById("elderlyArea");
+    let isComposing = false;
+    areaInput.addEventListener("compositionstart", () => isComposing = true);
+    areaInput.addEventListener("compositionend", () => {
+      isComposing = false;
+      areaInput.value = areaInput.value.replace(/[^\u4e00-\u9fa50-9a-zA-Z\s]/g, "");
+    });
+    areaInput.addEventListener("input", () => {
+      if (!isComposing) {
+        areaInput.value = areaInput.value.replace(/[^\u4e00-\u9fa50-9a-zA-Z\s]/g, "");
       }
     });
 
-    function selectGender(gender) {
-      selectedGender = gender;
-      document.getElementById('hidden_gender').value = gender;
-      document.querySelectorAll('.gender-btn').forEach(btn => {
-        if (btn.getAttribute('data-gender') === gender) {
-          btn.className = 'gender-btn active py-3 px-4 rounded-2xl border-2 border-brown-500 bg-brand-100 text-brown-800 font-black transition flex items-center justify-center gap-2 btn-bounce shadow-sm';
-        } else {
-          btn.className = 'gender-btn py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-black transition flex items-center justify-center gap-2 hover:border-brown-300 btn-bounce';
-        }
-      });
-    }
+    // 年齡提示
+    document.getElementById("elderlyAge").addEventListener("input", (e) => {
+      const age = Number(e.target.value);
+      document.getElementById("ageHint").classList.toggle("hidden", !(age > 0 && age < 65));
+    });
 
-    function checkAgeLogic() {
-      const ageVal = parseInt(document.getElementById('elderAge').value, 10);
-      const pinkNotice = document.getElementById('pinkAgeNotice');
-      const errAge = document.getElementById('err-elderAge');
-
-      if (!isNaN(ageVal) && ageVal > 0) {
-        errAge.classList.add('hidden');
-        if (ageVal < 65) {
-          pinkNotice.classList.remove('hidden');
-        } else {
-          pinkNotice.classList.add('hidden');
-        }
+    // 興趣標籤切換
+    document.getElementById("hobbyTags").addEventListener("click", (e) => {
+      const btn = e.target.closest(".hobby-btn");
+      if (!btn) return;
+      const hobby = btn.dataset.hobby;
+      if (selectedHobbies.has(hobby)) {
+        selectedHobbies.delete(hobby);
+        btn.classList.remove("bg-[#8C6239]", "text-white", "border-[#8C6239]");
       } else {
-        pinkNotice.classList.add('hidden');
+        selectedHobbies.add(hobby);
+        btn.classList.add("bg-[#8C6239]", "text-white", "border-[#8C6239]");
       }
-    }
-
-    function cleanAreaInput(input, e) {
-      if (e && e.isComposing) return;
-      input.value = input.value.replace(/[^\u4e00-\u9fa50-9\s]/g, '');
-      const err = document.getElementById('err-elderArea');
-      if (input.value.trim().length > 0) {
-        err.classList.add('hidden');
-      }
-    }
-
-    function cleanPhoneInput(input) {
-      input.value = input.value.replace(/\D/g, '').slice(0, 10);
-      const err = document.getElementById('err-familyPhone');
-      if (input.value.length === 10) {
-        err.classList.add('hidden');
-      }
-    }
-
-    function validateEmailField() {
-      const emailInput = document.getElementById('familyEmail');
-      const err = document.getElementById('err-familyEmail');
-      const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (pattern.test(emailInput.value.trim())) {
-        err.classList.add('hidden');
-        return true;
-      }
-      return false;
-    }
-
-    function toggleHobbyTag(btn, hobbyName) {
-      if (selectedHobbies.includes(hobbyName)) {
-        selectedHobbies = selectedHobbies.filter(h => h !== hobbyName);
-        btn.classList.remove('border-brown-500', 'bg-brand-100', 'text-brown-800');
-        btn.classList.add('border-slate-200', 'bg-white', 'text-brown-700');
-      } else {
-        selectedHobbies.push(hobbyName);
-        btn.classList.remove('border-slate-200', 'bg-white', 'text-brown-700');
-        btn.classList.add('border-brown-500', 'bg-brand-100', 'text-brown-800');
-      }
-      document.getElementById('hidden_hobbies').value = selectedHobbies.join(', ');
-    }
+    });
 
     function addCustomHobby() {
-      const input = document.getElementById('customHobby');
+      const input = document.getElementById("customHobby");
       const val = input.value.trim();
       if (!val) return;
-      const newHobby = `✨ ${val}`;
-      if (!selectedHobbies.includes(newHobby)) {
-        selectedHobbies.push(newHobby);
-        const container = document.getElementById('hobbyTagsContainer');
-        const newBtn = document.createElement('button');
-        newBtn.type = 'button';
-        newBtn.onclick = function() { toggleHobbyTag(this, newHobby); };
-        newBtn.className = 'hobby-tag px-4 py-2 rounded-2xl text-xs font-black border-2 border-brown-500 bg-brand-100 text-brown-800 btn-bounce shadow-sm';
-        newBtn.innerText = newHobby;
-        container.appendChild(newBtn);
-        document.getElementById('hidden_hobbies').value = selectedHobbies.join(', ');
+      selectedHobbies.add(val);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.hobby = val;
+      btn.className = "hobby-btn px-3 py-1.5 rounded-full border text-sm transition bg-[#8C6239] text-white border-[#8C6239]";
+      btn.textContent = "✨ " + val;
+      document.getElementById("hobbyTags").appendChild(btn);
+      input.value = "";
+    }
+
+    // 時段選擇
+    document.querySelectorAll(".time-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        document.querySelectorAll(".time-btn").forEach(b => {
+          b.classList.remove("bg-[#8C6239]", "text-white", "border-[#8C6239]");
+        });
+        selectedTime = btn.dataset.time;
+        btn.classList.add("bg-[#8C6239]", "text-white", "border-[#8C6239]");
+        document.getElementById("errVisitTime").classList.add("hidden");
+      });
+    });
+
+    // ===== 自動查詢資料庫並將已額滿時段「反白鎖定」 =====
+    async function checkAndLockBookedSlots(selectedDate) {
+      if (!selectedDate) return;
+
+      // 週末提醒
+      const d = new Date(selectedDate + "T00:00:00");
+      const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+      document.getElementById("weekendHint").classList.toggle("hidden", !isWeekend);
+
+      if (GOOGLE_SCRIPT_URL.includes("請貼上")) return;
+
+      const loadingEl = document.getElementById("slotLoading");
+      loadingEl.classList.remove("hidden");
+
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getBookedSlots&date=${encodeURIComponent(selectedDate)}`);
+        const json = await res.json();
+        const fullSlots = (json.status === "success" && json.full_slots) ? json.full_slots : [];
+
+        document.querySelectorAll(".time-btn").forEach(btn => {
+          const cleanVal = btn.dataset.time;
+          const isFull = fullSlots.some(s => cleanVal.includes(s) || s.includes(cleanVal));
+
+          btn.disabled = isFull;
+          if (isFull) {
+            if (selectedTime === cleanVal) selectedTime = "";
+            btn.classList.remove("bg-[#8C6239]", "text-white", "border-[#8C6239]", "hover:bg-[#F3ECE2]");
+            btn.classList.add("bg-white", "text-gray-300", "border-dashed", "border-gray-200", "cursor-not-allowed", "line-through");
+            btn.textContent = `${cleanVal} (已額滿)`;
+          } else {
+            btn.classList.remove("bg-white", "text-gray-300", "border-dashed", "border-gray-200", "cursor-not-allowed", "line-through");
+            btn.classList.add("hover:bg-[#F3ECE2]");
+            btn.textContent = cleanVal;
+          }
+        });
+      } catch (err) {
+        console.error("查詢額滿時段失敗：", err);
+      } finally {
+        loadingEl.classList.add("hidden");
       }
-      input.value = '';
     }
 
-    function selectRel(rel) {
-      selectedRelationship = rel;
-      document.getElementById('hidden_relationship').value = rel;
-      document.querySelectorAll('.rel-btn').forEach(btn => {
-        if (btn.getAttribute('data-rel') === rel) {
-          btn.className = 'rel-btn active py-2.5 px-2 rounded-2xl border-2 border-brown-500 bg-brand-100 text-brown-800 font-black text-xs sm:text-sm btn-bounce';
-        } else {
-          btn.className = 'rel-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs sm:text-sm hover:border-brown-300 btn-bounce';
-        }
-      });
+    dateInput.addEventListener("change", (e) => checkAndLockBookedSlots(e.target.value));
+    window.addEventListener("DOMContentLoaded", () => checkAndLockBookedSlots(dateInput.value));
+
+    // 表單驗證與開啟拍立得存根聯
+    function openReceipt() {
+      const eName = document.getElementById("elderlyName").value.trim();
+      const eAge = document.getElementById("elderlyAge").value.trim();
+      const eArea = document.getElementById("elderlyArea").value.trim();
+      const fName = document.getElementById("familyName").value.trim();
+      const fPhone = document.getElementById("familyPhone").value.trim();
+      const fEmail = document.getElementById("familyEmail").value.trim();
+      const vDate = dateInput.value;
+
+      let valid = true;
+      const toggleErr = (id, cond) => {
+        document.getElementById(id).classList.toggle("hidden", !cond);
+        if (cond) valid = false;
+      };
+
+      toggleErr("errElderlyName", !eName);
+      toggleErr("errElderlyAge", !eAge || Number(eAge) < 1 || Number(eAge) > 120);
+      toggleErr("errElderlyArea", !eArea);
+      toggleErr("errFamilyName", !fName);
+      toggleErr("errFamilyPhone", !/^09\d{8}$/.test(fPhone));
+      toggleErr("errFamilyEmail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fEmail));
+      toggleErr("errVisitDate", !vDate);
+      toggleErr("errVisitTime", !selectedTime);
+
+      if (!valid) return;
+
+      const dateCompact = vDate.replace(/-/g, "");
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const resId = `NO-63-${dateCompact}-${rand}`;
+
+      currentPayload = {
+        reservation_id: resId,
+        visit_date: vDate,
+        visit_time: selectedTime,
+        elderly_name: eName,
+        elderly_gender: document.querySelector('input[name="elderlyGender"]:checked').value,
+        elderly_age: eAge,
+        elderly_area: eArea,
+        elderly_hobbies: Array.from(selectedHobbies).join("、") || "無",
+        family_name: fName,
+        relationship: document.getElementById("relationship").value,
+        family_phone: fPhone,
+        family_email: fEmail,
+        assessment_1966: document.getElementById("assessment1966").value,
+        assessment_level: document.getElementById("assessmentLevel").value,
+        case_manager_unit: document.getElementById("caseManagerUnit").value.trim() || "無"
+      };
+
+      document.getElementById("rId").textContent = `預約單號：${resId}`;
+      document.getElementById("receiptContent").innerHTML = `
+        <div><strong>預約時間：</strong>${currentPayload.visit_date} ${currentPayload.visit_time}</div>
+        <div><strong>長輩資料：</strong>${currentPayload.elderly_name}（${currentPayload.elderly_gender}，${currentPayload.elderly_age}歲）</div>
+        <div><strong>居住地區：</strong>${currentPayload.elderly_area}</div>
+        <div><strong>長輩興趣：</strong>${currentPayload.elderly_hobbies}</div>
+        <div><strong>聯絡家屬：</strong>${currentPayload.family_name}（${currentPayload.relationship}）</div>
+        <div><strong>聯絡電話：</strong>${currentPayload.family_phone}</div>
+        <div><strong>通知信箱：</strong>${currentPayload.family_email}</div>
+        <div><strong>1966 狀態：</strong>${currentPayload.assessment_1966}（${currentPayload.assessment_level}）</div>
+      `;
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.textContent = "正式送出參訪預約單 ✨";
+      submitBtn.disabled = false;
+      submitBtn.className = "w-full py-3 bg-[#8C6239] hover:bg-[#734F2C] text-white font-bold rounded-xl transition";
+
+      document.getElementById("receiptModal").classList.remove("hidden");
+      document.getElementById("receiptModal").classList.add("flex");
     }
 
-    function select1966(val) {
-      selected1966 = val;
-      document.getElementById('hidden_1966').value = val;
-      document.querySelectorAll('.eval1966-btn').forEach(btn => {
-        const checkIcon = btn.querySelector('.check-icon');
-        const textSpan = btn.querySelector('.text-span');
-        if (btn.getAttribute('data-val') === val) {
-          btn.className = 'eval1966-btn active p-4 rounded-2xl border-2 border-brown-500 bg-brand-100 text-left transition flex items-center gap-3 btn-bounce shadow-sm';
-          if (checkIcon) checkIcon.className = 'check-icon w-6 h-6 rounded-full bg-brown-600 text-white flex items-center justify-center text-xs font-black';
-          if (textSpan) textSpan.className = 'text-span font-black text-brown-800 text-sm';
-        } else {
-          btn.className = 'eval1966-btn p-4 rounded-2xl border-2 border-slate-200 bg-white text-left transition flex items-center gap-3 hover:border-brown-300 btn-bounce';
-          if (checkIcon) checkIcon.className = 'check-icon w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent';
-          if (textSpan) textSpan.className = 'text-span font-black text-slate-600 text-sm';
-        }
-      });
+    function closeReceipt() {
+      document.getElementById("receiptModal").classList.add("hidden");
+      document.getElementById("receiptModal").classList.remove("flex");
     }
 
-    function selectCareLevel(lvl) {
-      selectedCareLevel = lvl;
-      document.getElementById('hidden_care_level').value = lvl;
-      document.querySelectorAll('.care-btn').forEach(btn => {
-        if (btn.getAttribute('data-level') === lvl) {
-          btn.className = 'care-btn active py-2.5 px-2 rounded-2xl border-2 border-brown-500 bg-brand-100 text-brown-800 font-black text-xs btn-bounce';
-        } else {
-          btn.className = 'care-btn py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-white text-brown-700 font-black text-xs hover:border-brown-300 btn-bounce';
-        }
-      });
+    function copySummary() {
+      if (!currentPayload) return;
+      const text = `【六十三日照中心 參訪預約摘要】\n單號：${currentPayload.reservation_id}\n時間：${currentPayload.visit_date} ${currentPayload.visit_time}\n長輩：${currentPayload.elderly_name}（${currentPayload.elderly_gender}，${currentPayload.elderly_age}歲）\n家屬：${currentPayload.family_name} ${currentPayload.family_phone}`;
+      navigator.clipboard.writeText(text).then(() => alert("已複製預約摘要！"));
     }
 
-    function checkWeekendNotice() {
-      const dateVal = document.getElementById('visitDate').value;
-      const notice = document.getElementById('weekendNotice');
-      if (!dateVal) return;
-      const day = new Date(dateVal).getDay();
-      if (day === 0 || day === 6) {
-        notice.classList.remove('hidden');
-      } else {
-        notice.classList.add('hidden');
-      }
-      document.getElementById('err-visitDate').classList.add('hidden');
-    }
+    async function submitReservation() {
+      if (!currentPayload) return;
+      const btn = document.getElementById("submitBtn");
+      btn.textContent = "傳送中，請稍候...";
+      btn.disabled = true;
 
-    function toggleTimeSlot(btn, slotText) {
-      const checkMark = btn.querySelector('.slot-check');
-      if (selectedTimeSlots.includes(slotText)) {
-        selectedTimeSlots = selectedTimeSlots.filter(s => s !== slotText);
-        btn.className = 'slot-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brown-300 text-left transition flex items-center justify-between btn-bounce shadow-sm';
-        if (checkMark) checkMark.className = 'slot-check w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs text-transparent transition';
-      } else {
-        if (selectedTimeSlots.length >= 4) {
-          showToast('最多可選取 4 個時段喔 ✨');
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(currentPayload)
+        });
+        const json = await res.json();
+        if (json.status === "full") {
+          alert(json.message || "該時段剛剛已被預約額滿，請改選其他時段！");
+          closeReceipt();
+          checkAndLockBookedSlots(currentPayload.visit_date);
           return;
         }
-        selectedTimeSlots.push(slotText);
-        btn.className = 'slot-btn p-4 rounded-2xl border-2 border-brown-500 bg-brand-100 text-left transition flex items-center justify-between btn-bounce shadow-sm';
-        if (checkMark) checkMark.className = 'slot-check w-7 h-7 rounded-full bg-brown-600 text-white flex items-center justify-center text-xs transition font-black';
-      }
-      document.getElementById('slotCountBadge').innerText = `已選擇 ${selectedTimeSlots.length} / 4 個時段 ✨`;
-      document.getElementById('hidden_time_slots').value = selectedTimeSlots.join('；');
-      if (selectedTimeSlots.length > 0) {
-        document.getElementById('err-timeSlots').classList.add('hidden');
-      }
-    }
-
-    function validateFullForm() {
-      let isValid = true;
-      let firstErrorEl = null;
-
-      const checks = [
-        { el: 'elderName', err: 'err-elderName', valid: () => document.getElementById('elderName').value.trim().length > 0 },
-        { el: 'elderAge', err: 'err-elderAge', valid: () => { const v = parseInt(document.getElementById('elderAge').value, 10); return !isNaN(v) && v > 0; } },
-        { el: 'elderArea', err: 'err-elderArea', valid: () => document.getElementById('elderArea').value.trim().length > 0 },
-        { el: 'familyName', err: 'err-familyName', valid: () => document.getElementById('familyName').value.trim().length > 0 },
-        { el: 'familyPhone', err: 'err-familyPhone', valid: () => document.getElementById('familyPhone').value.trim().length === 10 },
-        { el: 'familyEmail', err: 'err-familyEmail', valid: () => validateEmailField() },
-        { el: 'visitDate', err: 'err-visitDate', valid: () => !!document.getElementById('visitDate').value },
-        { el: 'timeSlotsGrid', err: 'err-timeSlots', valid: () => selectedTimeSlots.length > 0 }
-      ];
-
-      checks.forEach(c => {
-        const errEl = document.getElementById(c.err);
-        if (!c.valid()) {
-          errEl.classList.remove('hidden');
-          if (!firstErrorEl) firstErrorEl = document.getElementById(c.el);
-          isValid = false;
-        } else {
-          errEl.classList.add('hidden');
-        }
-      });
-
-      if (firstErrorEl) {
-        firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      return isValid;
-    }
-
-    function handleFormSubmit(e) {
-      e.preventDefault();
-      if (!validateFullForm()) {
-        showToast('請正確填寫標記 * 之必填欄位喔 💡');
-        return;
-      }
-
-      const d = new Date();
-      const dateStr = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const resId = `NO-63-${dateStr}-${randomNum}`;
-      
-      document.getElementById('receiptNumber').innerText = resId;
-      document.getElementById('hidden_receipt_number').value = resId;
-
-      document.getElementById('sumDate').innerText = document.getElementById('visitDate').value;
-      document.getElementById('sumSlotCount').innerText = selectedTimeSlots.length;
-      document.getElementById('sumSlots').innerText = selectedTimeSlots.join(' / ');
-      document.getElementById('sumElder').innerText = `${document.getElementById('elderName').value.trim()} (${selectedGender}，${document.getElementById('elderAge').value.trim()} 歲)`;
-      document.getElementById('sumArea').innerText = document.getElementById('elderArea').value.trim();
-      document.getElementById('sumHobbies').innerText = selectedHobbies.length > 0 ? selectedHobbies.join(', ') : '無特別指定';
-      document.getElementById('sumFamily').innerText = `${document.getElementById('familyName').value.trim()} (${selectedRelationship})`;
-      document.getElementById('sumPhone').innerText = document.getElementById('familyPhone').value.trim();
-      document.getElementById('sumEmail').innerText = document.getElementById('familyEmail').value.trim();
-      document.getElementById('sumCare').innerText = `1966：${selected1966} / 等級：${selectedCareLevel}`;
-
-      const btn = document.getElementById('finalSubmitBtn');
-      btn.disabled = false;
-      btn.className = "w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-brown-600 to-brown-700 hover:from-brown-700 hover:to-brown-800 text-white font-black text-sm shadow-md transition btn-bounce flex items-center justify-center gap-2";
-      btn.innerHTML = '<span>正式送出參訪預約單 ✨</span>';
-
-      document.getElementById('receiptModal').classList.remove('hidden');
-    }
-
-    function closeReceiptModal() {
-      document.getElementById('receiptModal').classList.add('hidden');
-    }
-
-    async function confirmAndSubmitForm() {
-      const btn = document.getElementById('finalSubmitBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳ 正在送出預約單與寄送確認信...</span>';
-
-      try {
-        const resId = document.getElementById('receiptNumber').innerText;
-        const formDataObj = {
-          reservation_id: resId,
-          elderly_name: document.getElementById('elderName').value.trim(),
-          elderly_gender: selectedGender,
-          elderly_age: document.getElementById('elderAge').value.trim(),
-          elderly_area: document.getElementById('elderArea').value.trim(),
-          elderly_hobbies: selectedHobbies.join(', ') || '無特別指定',
-          family_name: document.getElementById('familyName').value.trim(),
-          family_phone: document.getElementById('familyPhone').value.trim(),
-          relationship: selectedRelationship,
-          family_email: document.getElementById('familyEmail').value.trim(),
-          assessment_1966: selected1966,
-          assessment_level: selectedCareLevel,
-          case_manager_unit: document.getElementById('caseManager').value.trim() || '無',
-          visit_date: document.getElementById('visitDate').value,
-          visit_time: selectedTimeSlots.join('；')
-        };
-
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify(formDataObj)
-        });
-
-        btn.className = "w-full py-3.5 px-4 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-md flex items-center justify-center gap-2 cursor-default";
-        btn.innerHTML = '<span>✅ 預約成功！已寄送確認信至您的信箱</span>';
-        showToast('預約已送出！可先列印或複製存根聯留存 ✨');
-
-      } catch (e) {
-        console.error("GAS Submit Error:", e);
-        btn.disabled = false;
-        btn.innerHTML = '<span>正式送出參訪預約單 ✨</span>';
-        showToast('送出時發生錯誤，請檢查網路或來電 (02) 2325-0630');
-      }
-    }
-
-    function copyReceiptSummary() {
-      const summaryText = `【臺北市私立六十三社區長照機構 - 參訪預約單 ☀️】
-------------------------------------------
-預約單號：${document.getElementById('receiptNumber').innerText}
-預約日期：${document.getElementById('visitDate').value}
-選取時段：${selectedTimeSlots.join(' / ')}
-長輩資料：${document.getElementById('elderName').value.trim()} (${selectedGender}，${document.getElementById('elderAge').value.trim()}歲)
-居住地區：${document.getElementById('elderArea').value.trim()}
-長輩興趣：${selectedHobbies.length > 0 ? selectedHobbies.join(', ') : '無'}
-聯絡家屬：${document.getElementById('familyName').value.trim()} (${selectedRelationship})
-聯絡電話：${document.getElementById('familyPhone').value.trim()}
-通知信箱：${document.getElementById('familyEmail').value.trim()}
-1966狀態：${selected1966} (評估等級：${selectedCareLevel})
-------------------------------------------
-諮詢專線：(02) 2325-0630
-機構名稱：臺北市私立六十三社區長照機構`;
-
-      const textarea = document.createElement('textarea');
-      textarea.value = summaryText;
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('已複製預約摘要到剪貼簿囉 ✨');
+        btn.textContent = "✅ 預約成功！確認信已寄出";
+        btn.className = "w-full py-3 bg-emerald-600 text-white font-bold rounded-xl";
+        checkAndLockBookedSlots(currentPayload.visit_date);
       } catch (err) {
-        showToast('複製失敗，請手動複製');
+        btn.textContent = "❌ 送出失敗，請稍後再試";
+        btn.disabled = false;
       }
-      document.body.removeChild(textarea);
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toastMessage');
-      toast.innerText = msg;
-      toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
     }
   </script>
 </body>
